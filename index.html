@@ -1,0 +1,636 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lec Room [BETA]</title>
+    <script src="assets/js/resource"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            color: #000;
+        }
+        /* Updated from Green to Dark Purple */
+        .header-top {
+            background-color: #4b0082; /* Dark Purple (Indigo) */
+            height: 45px;
+        }
+        .header-bottom {
+            background-color: #1a1a1a;
+            height: 30px;
+        }
+        .nav-link {
+            cursor: pointer;
+            padding: 0 15px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .nav-link:hover {
+            background-color: #333;
+        }
+        .banner-red {
+            background: linear-gradient(to bottom, #ff0000, #cc0000);
+            color: #fff;
+            font-weight: bold;
+            padding: 10px;
+            text-align: center;
+            border-radius: 4px;
+            border: 1px solid #990000;
+        }
+
+        /* Form Styles */
+        .form-label { display: block; font-weight: 500; margin-bottom: 4px; font-size: 14px; color: #333; }
+        .form-input { width: 100%; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; outline: none; background: white; }
+        .form-input:focus { border-color: #4b0082; }
+        .form-hint { font-size: 11px; color: #999; margin-top: 2px; }
+        .btn-submit { width: 100%; background: linear-gradient(to bottom, #6eb4f7, #4a90e2); color: white; padding: 10px; border-radius: 4px; font-weight: 500; border: 1px solid #357abd; cursor: pointer; transition: opacity 0.2s; }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Search Page Styles */
+        .search-page-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .search-bar-wrapper { position: relative; display: flex; align-items: center; }
+        .search-input-full {
+            width: 100%;
+            padding: 12px 50px;
+            border: 2px solid #e5e7eb;
+            border-radius: 50px;
+            outline: none;
+            font-size: 16px;
+            color: #000;
+            background-color: #f9fafb;
+            transition: all 0.2s;
+        }
+        .search-input-full:focus { border-color: #4b0082; background-color: #fff; box-shadow: 0 0 0 4px rgba(75, 0, 130, 0.1); }
+        .search-icon-left { position: absolute; left: 18px; color: #9ca3af; display: flex; align-items: center; }
+        .search-close-right { position: absolute; right: 18px; color: #9ca3af; cursor: pointer; font-size: 18px; display: flex; align-items: center; transition: color 0.2s; }
+        .search-close-right:hover { color: #4b0082; }
+        
+        .search-tabs { display: flex; justify-content: center; gap: 30px; margin-top: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .search-tab { font-weight: 600; color: #666; cursor: pointer; position: relative; padding-bottom: 10px; transition: color 0.2s; }
+        .search-tab:hover { color: #4b0082; }
+        .search-tab.active { color: #4b0082; }
+        .search-tab.active::after {
+            content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background-color: #4b0082; border-radius: 3px;
+        }
+
+        /* Room Styles */
+        .room-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .room-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .room-image { width: 100%; aspect-ratio: 16/9; background: #eee; object-fit: cover; }
+        .room-info { padding: 12px; }
+
+        /* Player Result Card */
+        .player-card { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #eee; cursor: pointer; transition: background-color 0.2s; }
+        .player-card:hover { background-color: #f9f9f9; }
+        .player-avatar { width: 50px; height: 50px; border-radius: 50%; background-color: #ddd; overflow: hidden; margin-right: 15px; border: 2px solid #4b0082; }
+        .player-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .badge-owner { background-color: #000; color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 800; text-transform: uppercase; margin-left: 6px; }
+
+        /* Profile Styles */
+        .profile-header { background: #f8f9fa; padding: 40px 20px; border-radius: 12px; margin-bottom: 30px; display: flex; align-items: center; gap: 24px; }
+        .profile-pic-large { width: 120px; height: 120px; border-radius: 50%; border: 4px solid #4b0082; object-fit: cover; }
+
+        /* Verification Styles */
+        .verify-box {
+            border: 1px solid #ccc;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .verify-box:hover { border-color: #999; }
+        .checkbox-rect {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #c1c1c1;
+            border-radius: 2px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loader-spinner {
+            width: 18px; height: 18px; border: 2px solid #4a90e2; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .success-box { background-color: #f0fdf4; border: 1px solid #dcfce7; padding: 12px; border-radius: 8px; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+
+        .img-gallery-item { position: relative; cursor: pointer; overflow: hidden; border-radius: 8px; transition: transform 0.2s; }
+        .img-gallery-item:hover { transform: scale(1.02); }
+
+        /* Event Card Styles */
+        .event-card {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            border-radius: 12px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .event-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+        .event-card img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+        }
+        .event-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Scrolling Animation */
+        .scrolling-container { height: 500px; overflow: hidden; position: relative; border-radius: 12px; }
+        .scrolling-track { display: flex; flex-direction: column; gap: 16px; animation: scroll-down 40s linear infinite; }
+        @keyframes scroll-down { 0% { transform: translateY(-50%); } 100% { transform: translateY(0%); } }
+    </style>
+</head>
+<body class="m-0 p-0 text-black">
+
+    <header>
+        <div class="header-top flex items-center justify-between px-4 sm:px-20 text-white">
+            <div class="flex items-center gap-1 font-bold text-base min-w-[120px] cursor-pointer" onclick="showPage('home')">
+                Lec Room <span class="text-[10px] opacity-80 ml-1 mt-0.5">[BETA]</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm font-medium" id="header-auth-controls">
+                <!-- Logged Out State -->
+                <div id="auth-logged-out" class="flex items-center gap-3">
+                    <button onclick="setAuthMode('signup')" class="hover:underline font-bold">Sign Up</button>
+                    <span class="opacity-70">or</span>
+                    <button onclick="setAuthMode('login')" class="bg-white text-black px-3 py-0.5 rounded text-sm font-bold shadow-sm hover:bg-gray-100 transition-colors">Log In</button>
+                </div>
+                <!-- Logged In State (T) -->
+                <div id="auth-logged-in-t" class="hidden flex items-center gap-3">
+                    <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('profile-t')">
+                        <img src="assets/img/72qzu96obln7jvgdbr27wl8d7.jpg" class="w-6 h-6 rounded-full border border-white">
+                        <span class="font-bold">/t</span>
+                    </div>
+                    <button onclick="logout()" class="text-[10px] opacity-70 hover:opacity-100 underline">Logout</button>
+                </div>
+                <!-- Logged In State (New User) -->
+                <div id="auth-logged-in-new" class="hidden flex items-center gap-3">
+                    <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('profile-new')">
+                        <img src="assets/img/DefaultRoomImage.jpg" class="w-6 h-6 rounded-full border border-white object-cover">
+                        <span id="header-new-username" class="font-bold">User</span>
+                    </div>
+                    <button onclick="logout()" class="text-[10px] opacity-70 hover:opacity-100 underline">Logout</button>
+                </div>
+                
+                <button onclick="showPage('search')" class="p-2 hover:bg-white/10 rounded-full transition-colors ml-1 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="header-bottom flex items-center px-4 sm:px-20 text-white text-xs">
+            <div onclick="showPage('home')" class="nav-link">Home</div>
+            <div onclick="showPage('rooms')" class="nav-link">Rooms</div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto mt-8 px-4 pb-20">
+        <div id="banner-wip" class="banner-red text-sm sm:text-base mb-10">
+            This is a work in progress rewrite of the original Lec Room website. Everything is subject to change, and there may be bugs.
+        </div>
+
+        <!-- HOME PAGE -->
+        <div id="page-home" class="page-content">
+            <!-- Events Section -->
+            <div class="mb-12">
+                <h2 class="text-2xl font-bold mb-6">Events:</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="event-card">
+                        <img src="assets/img/amry43rtqy5a064q8njhiufb5.jpg" alt="Rec Center fixed!">
+                        <div class="event-overlay">Rec Center fixed!</div>
+                    </div>
+                    <div class="event-card">
+                        <img src="assets/img/7sr09qn7su8zp1pnq2jrjcai6.jpg" alt="Dorm Room Fixed!">
+                        <div class="event-overlay">Dorm Room Fixed!</div>
+                    </div>
+                    <div class="event-card">
+                        <img src="assets/img/DefaultRoomImage.jpg" alt="Website Update!">
+                        <div class="event-overlay">Website Update!</div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold leading-tight mb-8">Here are some photos from the community:</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="img-gallery-item border" onclick="showPage('profile-t')"><img src="assets/img/10kllmzgatbwwysa22yjovwwz.jpg" class="w-full aspect-video object-cover"></div>
+                <div class="img-gallery-item border"><img src="assets/img/0cvece81o9kiqmqds8dtubpp2.jpg" class="w-full aspect-video object-cover"></div>
+                <div class="img-gallery-item border"><img src="assets/img/bcm5kxaya5xc8kibhamtsb517.jpg" class="w-full aspect-video object-cover"></div>
+                <div class="img-gallery-item border" onclick="showPage('profile-t')"><img src="assets/img/e2ay8x1jrau4kj3sud3vqmy38.jpg" class="w-full aspect-video object-cover"></div>
+                <div class="img-gallery-item border" onclick="showPage('profile-t')"><img src="assets/img/7ezz2vasyj8jrjzqxfvlmpi24.jpg" class="w-full aspect-video object-cover"></div>
+                <div class="img-gallery-item border" onclick="showPage('profile-t')"><img src="assets/img/53b452rsa8bpl8novmiamfana.jpg" class="w-full aspect-video object-cover"></div>
+                <div class="img-gallery-item border" onclick="showPage('profile-t')"><img src="assets/img/6obofm5k6ydgwd6uzqu2hfwdt.jpg" class="w-full aspect-video object-cover"></div>
+            </div>
+        </div>
+
+        <!-- ROOMS PAGE -->
+        <div id="page-rooms" class="page-content hidden">
+            <h2 class="text-2xl font-bold leading-tight mb-8">Explore Rooms</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="room-card">
+                    <img src="assets/img/amry43rtqy5a064q8njhiufb5.jpg" class="room-image" alt="Rec Center">
+                    <div class="room-info">
+                        <h3 class="font-bold text-lg">Rec Center</h3>
+                        <p class="text-xs text-gray-500 mb-2">By Lec Room Staff</p>
+                        <p class="text-sm text-gray-700">The iconic original social space for everyone to hang out and play!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH PAGE -->
+        <div id="page-search" class="page-content hidden">
+            <div class="search-page-container">
+                <div class="search-bar-wrapper">
+                    <span class="search-icon-left">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.3-4.3"></path>
+                        </svg>
+                    </span>
+                    <input type="text" id="main-search-input" class="search-input-full" placeholder="Search Players, Rooms, etc..." oninput="handleSearch(this.value)">
+                    <span class="search-close-right" onclick="showPage('home')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div class="search-tabs">
+                    <div id="tab-players" class="search-tab active" onclick="setActiveTab(this)">Players</div>
+                    <div id="tab-rooms" class="search-tab" onclick="setActiveTab(this)">Rooms</div>
+                    <div id="tab-events" class="search-tab" onclick="setActiveTab(this)">Events</div>
+                    <div id="tab-inventions" class="search-tab" onclick="setActiveTab(this)">Inventions</div>
+                </div>
+                <div id="search-results-area" class="mt-8">
+                    <div id="no-results-view" class="text-center py-20">
+                        <p class="text-xl font-medium text-gray-400">Search for users like "/t" or "fuzzy"</p>
+                    </div>
+                    <div id="players-list" class="hidden">
+                        <!-- Result: /t -->
+                        <div id="player-t" class="player-card hidden" onclick="showPage('profile-t')">
+                            <div class="player-avatar"><img src="assets/img/72qzu96obln7jvgdbr27wl8d7.jpg"></div>
+                            <div>
+                                <h3 class="font-bold text-lg flex items-center">/t <span class="badge-owner">[OWNER]</span></h3>
+                                <p class="text-xs text-gray-600">@jixywixydixy</p>
+                            </div>
+                        </div>
+                        <!-- Result: fuzzylizard -->
+                        <div id="player-fuzzy" class="player-card hidden" onclick="showPage('profile-fuzzy')">
+                            <div class="player-avatar"><img src="assets/img/DefaultRoomImage.jpg"></div>
+                            <div>
+                                <h3 class="font-bold text-lg">fuzzylizard</h3>
+                                <p class="text-xs text-gray-600">@fuzzylizard</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE PAGE (T) -->
+        <div id="page-profile-t" class="page-content hidden">
+            <div class="profile-header">
+                <img src="assets/img/72qzu96obln7jvgdbr27wl8d7.jpg" class="profile-pic-large">
+                <div>
+                    <h1 class="text-3xl font-bold flex items-center">/t <span class="badge-owner" style="font-size: 14px; padding: 4px 10px;">[OWNER]</span></h1>
+                    <p class="text-gray-600">@jixywixydixy</p>
+                </div>
+            </div>
+            <div class="mb-10">
+                <h3 class="font-bold text-xl mb-4">Post</h3>
+                <div class="flex justify-start">
+                    <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@jixywixydixy/video/7625782872263134494" data-video-id="7625782872263134494" style="max-width: 605px;min-width: 325px;"> <section> <a target="_blank" title="@jixywixydixy" href="https://www.tiktok.com/@jixywixydixy?refer=embed">@jixywixydixy</a> <p>Lec Room</p> <a target="_blank" title="♬ original sound - Jixy" href="https://www.tiktok.com/music/original-sound-7625782900855671582?refer=embed">♬ original sound - Jixy</a> </section> </blockquote> <script async="" src="assets/js/embed.js"></script>
+                </div>
+            </div>
+            <div class="mb-8">
+                <h3 class="font-bold text-xl mb-4">Photos by /t</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="img-gallery-item border"><img src="assets/img/10kllmzgatbwwysa22yjovwwz.jpg" class="w-full aspect-video object-cover"></div>
+                    <div class="img-gallery-item border"><img src="assets/img/0cvece81o9kiqmqds8dtubpp2.jpg" class="w-full aspect-video object-cover"></div>
+                    <div class="img-gallery-item border"><img src="assets/img/bcm5kxaya5xc8kibhamtsb517.jpg" class="w-full aspect-video object-cover"></div>
+                    <div class="img-gallery-item border"><img src="assets/img/e2ay8x1jrau4kj3sud3vqmy38.jpg" class="w-full aspect-video object-cover"></div>
+                </div>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-lg">
+                <h3 class="font-bold mb-2 text-indigo-900">About</h3>
+                <p class="text-gray-700">Welcome to my profile! I am the owner of Lec Room. Check out my latest photography from around the community!</p>
+            </div>
+        </div>
+
+        <!-- PROFILE PAGE (FUZZYLIZARD) -->
+        <div id="page-profile-fuzzy" class="page-content hidden">
+            <div class="profile-header">
+                <img src="assets/img/DefaultRoomImage.jpg" class="profile-pic-large object-cover">
+                <div>
+                    <h1 class="text-3xl font-bold">fuzzylizard</h1>
+                    <p class="text-gray-600">@fuzzylizard</p>
+                </div>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-lg">
+                <h3 class="font-bold mb-2 text-indigo-900">About</h3>
+                <p class="text-gray-700">Exploring the 2017 vibes of Lec Room!</p>
+            </div>
+        </div>
+
+        <!-- NEW USER PROFILE PAGE -->
+        <div id="page-profile-new" class="page-content hidden">
+            <div class="profile-header">
+                <img src="assets/img/DefaultRoomImage.jpg" class="profile-pic-large object-cover">
+                <div>
+                    <h1 id="profile-new-displayname" class="text-3xl font-bold">New User</h1>
+                    <p id="profile-new-username" class="text-gray-600">@username</p>
+                </div>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-lg">
+                <h3 class="font-bold mb-2 text-indigo-900">About</h3>
+                <p class="text-gray-700">Welcome to Lec Room! This is a new account.</p>
+            </div>
+        </div>
+
+        <!-- AUTH PAGE -->
+        <div id="page-auth" class="page-content hidden">
+            <div class="flex flex-col md:flex-row gap-12 mt-4 items-center">
+                <div class="flex-1 w-full">
+                    <h2 id="auth-gallery-title" class="text-2xl font-bold mb-1">Welcome to Lec Room!</h2>
+                    <p class="text-sm text-gray-600 mb-6">Lec Room is a 2017 version of Rec Room!</p>
+                    <div class="scrolling-container shadow-inner border border-gray-100 bg-gray-50">
+                        <div class="scrolling-track">
+                            <img src="assets/img/0cvece81o9kiqmqds8dtubpp2.jpg" class="w-full rounded-lg shadow-md">
+                            <img src="assets/img/bcm5kxaya5xc8kibhamtsb517.jpg" class="w-full rounded-lg shadow-md">
+                            <img src="assets/img/e2ay8x1jrau4kj3sud3vqmy38.jpg" class="w-full rounded-lg shadow-md">
+                            <img src="assets/img/7ezz2vasyj8jrjzqxfvlmpi24.jpg" class="w-full rounded-lg shadow-md">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-[400px] shrink-0">
+                    <h2 id="auth-form-title" class="text-xl font-bold mb-6">Create an Account</h2>
+                    <div class="space-y-4">
+                        <div id="field-invite-key">
+                            <label class="form-label">Invite Key</label>
+                            <input type="text" id="signup-invite-key" class="form-input" placeholder="LECROOM-ABCD...">
+                            <p id="key-error-msg" class="text-red-600 text-[11px] font-bold mt-1 hidden">invite key not a thing!</p>
+                        </div>
+                        <div>
+                            <label class="form-label">Username</label>
+                            <input type="text" id="auth-username" class="form-input" placeholder="Nutz4VR">
+                            <p id="auth-username-error-msg" class="text-red-600 text-[11px] font-bold mt-1 hidden">Username already exist.</p>
+                        </div>
+                        <div>
+                            <label class="form-label">Password</label>
+                            <input type="password" id="auth-password" class="form-input" placeholder="**********">
+                            <p id="auth-error-msg" class="text-red-600 text-[11px] font-bold mt-1 hidden">Incorrect username or password.</p>
+                        </div>
+
+                        <div id="fields-signup-extra" class="space-y-4">
+                            <div><label class="form-label">Confirm Password</label><input type="password" class="form-input"></div>
+                            <div id="verification-trigger" class="verify-box" onclick="handleVerification()">
+                                <div id="verify-checkbox" class="checkbox-rect"></div>
+                                <div id="verify-loader" class="loader-spinner hidden"></div>
+                                <div class="flex-1 text-sm font-medium text-gray-700">Verify you are human</div>
+                            </div>
+                            <div id="verification-success" class="success-box hidden">
+                                <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-xs">✓</div>
+                                <div class="text-sm font-bold">Success!</div>
+                            </div>
+                        </div>
+
+                        <button id="btn-auth-submit" class="btn-submit" onclick="handleAuthSubmit()">Create Account</button>
+                        <div class="text-center pt-2">
+                            <p id="auth-footer-text" class="text-sm text-gray-600"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let isVerified = false;
+        let authMode = 'signup';
+        let isLoggedIn = false;
+        let currentUser = null;
+        const REQUIRED_KEY = "LECROOM-JHDU-MKDOI-DJEHL-OUIM";
+
+        // Persistence: Check for existing session on load
+        window.onload = function() {
+            const savedSession = localStorage.getItem('lecroom_session');
+            if (savedSession) {
+                const session = JSON.parse(savedSession);
+                if (session.type === 't') {
+                    loginAsT(true);
+                } else if (session.type === 'new') {
+                    loginAsNewUser(session.username, true);
+                }
+            } else {
+                showPage('home');
+            }
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => page.classList.add('hidden'));
+            const targetId = (pageId === 'signup' || pageId === 'login') ? 'page-auth' : 'page-' + pageId;
+            const target = document.getElementById(targetId);
+            if (target) target.classList.remove('hidden');
+            
+            document.getElementById('banner-wip').classList.toggle('hidden', pageId !== 'home');
+            window.scrollTo(0, 0);
+
+            if(pageId === 'signup') setAuthMode('signup');
+            if(pageId === 'login') setAuthMode('login');
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('auth-error-msg').classList.add('hidden');
+            document.getElementById('auth-username-error-msg').classList.add('hidden');
+            document.getElementById('key-error-msg').classList.add('hidden');
+            
+            const galleryTitle = document.getElementById('auth-gallery-title');
+            const formTitle = document.getElementById('auth-form-title');
+            const inviteField = document.getElementById('field-invite-key');
+            const extraFields = document.getElementById('fields-signup-extra');
+            const submitBtn = document.getElementById('btn-auth-submit');
+            const footerText = document.getElementById('auth-footer-text');
+
+            showPage('auth');
+
+            if (mode === 'signup') {
+                galleryTitle.innerText = "Welcome to Lec Room!";
+                formTitle.innerText = "Create an Account";
+                inviteField.classList.remove('hidden');
+                extraFields.classList.remove('hidden');
+                submitBtn.innerText = "Create Account";
+                footerText.innerHTML = `Already have an account? <button onclick="setAuthMode('login')" class="text-indigo-600 font-bold hover:underline">Log In</button>`;
+            } else {
+                galleryTitle.innerText = "Welcome back to Lec Room";
+                formTitle.innerText = "Log In";
+                inviteField.classList.add('hidden');
+                extraFields.classList.add('hidden');
+                submitBtn.innerText = "Log In";
+                footerText.innerHTML = `Don't have an account? <button onclick="setAuthMode('signup')" class="text-indigo-600 font-bold hover:underline">Sign Up</button>`;
+            }
+            updateSubmitButtonState();
+        }
+
+        function updateSubmitButtonState() {
+            const btn = document.getElementById('btn-auth-submit');
+            if (btn) btn.disabled = (authMode === 'signup' && !isVerified);
+        }
+
+        function handleVerification() {
+            if (isVerified) return;
+            document.getElementById('verify-checkbox').classList.add('hidden');
+            document.getElementById('verify-loader').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('verify-loader').classList.add('hidden');
+                document.getElementById('verification-trigger').classList.add('hidden');
+                document.getElementById('verification-success').classList.remove('hidden');
+                isVerified = true;
+                updateSubmitButtonState();
+            }, 800);
+        }
+
+        function handleAuthSubmit() {
+            const userVal = document.getElementById('auth-username').value.trim();
+            const passVal = document.getElementById('auth-password').value;
+
+            document.getElementById('auth-error-msg').classList.add('hidden');
+            document.getElementById('auth-username-error-msg').classList.add('hidden');
+            document.getElementById('key-error-msg').classList.add('hidden');
+
+            if (authMode === 'login') {
+                if (userVal === '/t' && passVal === 'davidgamer45') {
+                    loginAsT();
+                } else {
+                    document.getElementById('auth-error-msg').classList.remove('hidden');
+                }
+            } else {
+                const keyInput = document.getElementById('signup-invite-key').value.trim();
+                
+                if (userVal === '/t' || userVal.toLowerCase() === 'fuzzylizard') {
+                    document.getElementById('auth-username-error-msg').classList.remove('hidden');
+                    return;
+                }
+
+                if (keyInput !== REQUIRED_KEY) {
+                    document.getElementById('key-error-msg').classList.remove('hidden');
+                    return;
+                }
+
+                loginAsNewUser(userVal);
+            }
+        }
+
+        function loginAsT(skipSave = false) {
+            isLoggedIn = true;
+            currentUser = 't';
+            document.getElementById('auth-logged-out').classList.add('hidden');
+            document.getElementById('auth-logged-in-t').classList.remove('hidden');
+            document.getElementById('auth-logged-in-new').classList.add('hidden');
+            
+            if (!skipSave) {
+                localStorage.setItem('lecroom_session', JSON.stringify({ type: 't' }));
+            }
+            
+            showPage('profile-t');
+        }
+
+        function loginAsNewUser(username, skipSave = false) {
+            isLoggedIn = true;
+            currentUser = 'new';
+            
+            document.getElementById('header-new-username').innerText = username;
+            document.getElementById('profile-new-displayname').innerText = username;
+            document.getElementById('profile-new-username').innerText = '@' + username.toLowerCase().replace(/\s/g, '');
+            
+            document.getElementById('auth-logged-out').classList.add('hidden');
+            document.getElementById('auth-logged-in-t').classList.add('hidden');
+            document.getElementById('auth-logged-in-new').classList.remove('hidden');
+            
+            if (!skipSave) {
+                localStorage.setItem('lecroom_session', JSON.stringify({ type: 'new', username: username }));
+            }
+            
+            showPage('profile-new');
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            currentUser = null;
+            localStorage.removeItem('lecroom_session');
+            document.getElementById('auth-logged-out').classList.remove('hidden');
+            document.getElementById('auth-logged-in-t').classList.add('hidden');
+            document.getElementById('auth-logged-in-new').classList.add('hidden');
+            showPage('home');
+        }
+
+        function handleSearch(query) {
+            const lowerQuery = query.trim().toLowerCase();
+            const playersList = document.getElementById('players-list');
+            const playerT = document.getElementById('player-t');
+            const playerFuzzy = document.getElementById('player-fuzzy');
+            const noResults = document.getElementById('no-results-view');
+
+            playersList.classList.add('hidden');
+            playerT.classList.add('hidden');
+            playerFuzzy.classList.add('hidden');
+            noResults.classList.remove('hidden');
+
+            if (lowerQuery.length > 0) {
+                let found = false;
+                if (lowerQuery.includes('/t') || lowerQuery.includes('jixy')) {
+                    playerT.classList.remove('hidden');
+                    found = true;
+                }
+                if (lowerQuery.includes('fuzzy') || lowerQuery.includes('lizard')) {
+                    playerFuzzy.classList.remove('hidden');
+                    found = true;
+                }
+                
+                if (found) {
+                    playersList.classList.remove('hidden');
+                    noResults.classList.add('hidden');
+                }
+            }
+        }
+
+        function setActiveTab(el) {
+            document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+        }
+    </script>
+
+</body></html>
